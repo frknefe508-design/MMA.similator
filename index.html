@@ -1,0 +1,870 @@
+\u003C!DOCTYPE html>
+\u003Chtml lang=\"tr\">
+\u003Chead>
+  \u003Cmeta charset=\"UTF-8\" />
+  \u003Cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+  \u003Ctitle>OCTAGON PRO — Türkçe MMA Simülasyon Oyunu\u003C/title>
+  \u003Cstyle>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141821;
+      --panel-2: #1c2230;
+      --accent: #e11d48;
+      --accent-2: #f59e0b;
+      --ok: #10b981;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #273042;
+    }
+    \\* { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #171c28 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand span.badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .hud { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill strong { color: var(--accent-2); }
+    main { max-width: 980px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    h2, h3 { margin: 0 0 10px; }
+    p { margin: 6px 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.ok { background: var(--ok); color: #052e16; }
+    button.gold { background: var(--accent-2); color: #1f1300; }
+    input, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .bar-wrap { background: #0c0f16; border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .bar { height: 100%; transition: width 0.25s ease; }
+    .hp { background: var(--danger); }
+    .stam { background: #38bdf8; }
+    .camp { background: var(--ok); }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #262f42; color: #e5e7eb; }
+    .tag.champ { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .tag.inj { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    canvas {
+      width: 100%;
+      max-width: 780px;
+      height: 300px;
+      display: block;
+      margin: 0 auto 12px;
+      background: #090c12;
+      border: 2px solid #2b354b;
+      border-radius: 12px;
+    }
+    .log {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #0c0f16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(14, 17, 24, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px;
+      gap: 4px;
+    }
+    nav.bottom button {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    nav.bottom button.active { background: var(--accent); color: #fff; }
+    .hidden { display: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  \u003C/style>
+\u003C/head>
+\u003Cbody>
+  \u003Cheader>
+    \u003Cdiv class=\"brand\">
+      \u003Cspan>OCTAGON PRO\u003C/span>
+      \u003Cspan class=\"badge\">TÜRKİYE MMA\u003C/span>
+    \u003C/div>
+    \u003Cdiv class=\"hud\">
+      \u003Cdiv class=\"pill\">Bakiye: \u003Cstrong id=\"hud-money\">50.000 ₺\u003C/strong>\u003C/div>
+      \u003Cdiv class=\"pill\">Sıra: \u003Cstrong id=\"hud-rank\">#16\u003C/strong>\u003C/div>
+      \u003Cdiv class=\"pill\">Derece: \u003Cstrong id=\"hud-record\">0-0-0\u003C/strong>\u003C/div>
+      \u003Cdiv class=\"pill\">Kilo: \u003Cstrong id=\"hud-weight\">77.1 kg\u003C/strong>\u003C/div>
+      \u003Cdiv class=\"pill\">Sakatlık: \u003Cstrong id=\"hud-inj\">Yok\u003C/strong>\u003C/div>
+    \u003C/div>
+  \u003C/header>
+
+  \u003Cmain>
+    \u003C!-- 1. KARİYER -->
+    \u003Csection id=\"tab-career\" class=\"card\">
+      \u003Ch2>Kariyer & Kemer Yolculuğu (#16 → #1 Şampiyon)\u003C/h2>
+      \u003Cp>Gerçekçi kurgu Türk dövüşçüler arasında yüksel, 3 günlük kamp ve tartı sürecini tamamla, kemer maçına çık.\u003C/p>
+      \u003Cdiv class=\"grid-2\" style=\"margin: 12px 0;\">
+        \u003Cdiv>
+          \u003Clabel>Dövüşçü Adı\u003C/label>
+          \u003Cinput id=\"inp-name\" maxlength=\"28\" />
+        \u003C/div>
+        \u003Cdiv>
+          \u003Clabel>Hedef Kilo Sınırı (kg)\u003C/label>
+          \u003Cinput id=\"inp-target-wt\" type=\"number\" step=\"0.1\" min=\"65\" max=\"95\" />
+        \u003C/div>
+      \u003C/div>
+      \u003Cdiv style=\"display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;\">
+        \u003Cbutton onclick=\"saveProfile()\">Profili Kaydet\u003C/button>
+        \u003Cbutton class=\"secondary\" onclick=\"resetSave()\">Yeni Kariyer Başlat\u003C/button>
+      \u003C/div>
+      \u003Ch3>15 Rakip Sıralaması\u003C/h3>
+      \u003Cdiv id=\"roster-list\">\u003C/div>
+    \u003C/section>
+
+    \u003C!-- 2. KAMP + TARTI + SAKATLIK KLİNİĞİ -->
+    \u003Csection id=\"tab-camp\" class=\"card hidden\">
+      \u003Ch2>3 Günlük Kamp, Tartı & Sakatlık Kliniği\u003C/h2>
+      \u003Cp>Maç öncesi 3 günlük kampı tamamla, tartıda hedef kiloyu tuttur ve varsa sakatlıklarını tedavi et.\u003C/p>
+      \u003Cdiv class=\"grid-3\" style=\"margin:12px 0;\">
+        \u003Cdiv class=\"pill\">Kamp Günü: \u003Cstrong id=\"camp-day\">0 / 3\u003C/strong>\u003C/div>
+        \u003Cdiv class=\"pill\">Kamp Hazırlığı: \u003Cstrong id=\"camp-prep\">%0\u003C/strong>\u003C/div>
+        \u003Cdiv class=\"pill\">Tartı Durumu: \u003Cstrong id=\"weigh-status\">Bekleniyor\u003C/strong>\u003C/div>
+      \u003C/div>
+      \u003Cdiv class=\"bar-wrap\" style=\"margin-bottom:12px;\">
+        \u003Cdiv id=\"bar-camp\" class=\"bar camp\" style=\"width:0%\">\u003C/div>
+      \u003C/div>
+      \u003Cdiv class=\"grid-3\">
+        \u003Cbutton onclick=\"doCampDrill('striking')\">1. Gün: Striker Kampı (+Güç, -Kondisyon)\u003C/button>
+        \u003Cbutton onclick=\"doCampDrill('grappling')\">2. Gün: Güreş & BJJ Kampı (+Teknik)\u003C/button>
+        \u003Cbutton class=\"gold\" onclick=\"doCampDrill('weightcut')\">3. Gün: Kilo Kesme & Tartı\u003C/button>
+      \u003C/div>
+
+      \u003Chr style=\"border:none; border-top:1px solid var(--border); margin:18px 0;\" />
+      \u003Ch3>Sakatlık Kliniği\u003C/h3>
+      \u003Cdiv id=\"clinic-box\">\u003C/div>
+    \u003C/section>
+
+    \u003C!-- 3. 2D KAFES MOTORU -->
+    \u003Csection id=\"tab-fight\" class=\"card hidden\">
+      \u003Cdiv style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;\">
+        \u003Ch2 id=\"fight-title\">Kafes Maçı\u003C/h2>
+        \u003Cspan class=\"tag\" id=\"fight-round\">Raunt 1 / 3 • 02:00\u003C/span>
+      \u003C/div>
+
+      \u003Cdiv class=\"grid-2\" style=\"margin-bottom:10px;\">
+        \u003Cdiv>
+          \u003Cdiv style=\"display:flex; justify-content:space-between; font-size:13px;\">
+            \u003Cstrong id=\"p-label\">Sen\u003C/strong>
+            \u003Cspan id=\"p-hp-txt\">100 HP • 100 STAM\u003C/span>
+          \u003C/div>
+          \u003Cdiv class=\"bar-wrap\" style=\"margin:4px 0;\">\u003Cdiv id=\"p-hp-bar\" class=\"bar hp\" style=\"width:100%\">\u003C/div>\u003C/div>
+          \u003Cdiv class=\"bar-wrap\">\u003Cdiv id=\"p-st-bar\" class=\"bar stam\" style=\"width:100%\">\u003C/div>\u003C/div>
+        \u003C/div>
+        \u003Cdiv>
+          \u003Cdiv style=\"display:flex; justify-content:space-between; font-size:13px;\">
+            \u003Cstrong id=\"e-label\">Rakip\u003C/strong>
+            \u003Cspan id=\"e-hp-txt\">100 HP • 100 STAM\u003C/span>
+          \u003C/div>
+          \u003Cdiv class=\"bar-wrap\" style=\"margin:4px 0;\">\u003Cdiv id=\"e-hp-bar\" class=\"bar hp\" style=\"width:100%\">\u003C/div>\u003C/div>
+          \u003Cdiv class=\"bar-wrap\">\u003Cdiv id=\"e-st-bar\" class=\"bar stam\" style=\"width:100%\">\u003C/div>\u003C/div>
+        \u003C/div>
+      \u003C/div>
+
+      \u003Ccanvas id=\"cage\" width=\"780\" height=\"300\">\u003C/canvas>
+
+      \u003Cdiv class=\"grid-3\" style=\"margin-bottom:10px;\">
+        \u003Cbutton id=\"btn-jab\" onclick=\"playerMove('jab')\">Direkt / Jab (Düşük Stamina)\u003C/button>
+        \u003Cbutton id=\"btn-hook\" class=\"gold\" onclick=\"playerMove('hook')\">Ağır Kroşe / Tekme (Yüksek Hasar)\u003C/button>
+        \u003Cbutton id=\"btn-takedown\" class=\"secondary\" onclick=\"playerMove('takedown')\">Güreş / Takedown & Kontrol\u003C/button>
+      \u003C/div>
+      \u003Cdiv style=\"display:flex; gap:8px; margin-bottom:10px;\">
+        \u003Cbutton id=\"btn-guard\" class=\"secondary\" style=\"flex:1;\" onclick=\"playerMove('guard')\">Gard Al & Nefes Topla\u003C/button>
+        \u003Cbutton class=\"secondary\" onclick=\"switchTab('career')\">Kariyere Dön\u003C/button>
+      \u003C/div>
+      \u003Cdiv class=\"log\" id=\"fight-log\">\u003C/div>
+    \u003C/section>
+
+    \u003C!-- 4. NSS YAŞAM / GARAJ MAĞAZASI & VIP CASİNO -->
+    \u003Csection id=\"tab-shop\" class=\"card hidden\">
+      \u003Ch2>Yaşam, Garaj & VIP Casino\u003C/h2>
+      \u003Cp>Maç kazançlarını ekipman, garaj araçları, yaşam tarzı yükseltmeleri veya VIP masalarda değerlendir.\u003C/p>
+      \u003Ch3>Ekipman & Yaşam Mağazası\u003C/h3>
+      \u003Cdiv class=\"grid-2\" id=\"shop-items\">\u003C/div>
+
+      \u003Chr style=\"border:none; border-top:1px solid var(--border); margin:18px 0;\" />
+      \u003Ch3>VIP Casino — Yüksek Bahis Zar & Rulet\u003C/h3>
+      \u003Cdiv class=\"grid-2\" style=\"margin-bottom:10px;\">
+        \u003Cdiv>
+          \u003Clabel>Bahis Tutarı (₺)\u003C/label>
+          \u003Cinput id=\"bet-amount\" type=\"number\" min=\"1000\" step=\"1000\" value=\"5000\" />
+        \u003C/div>
+        \u003Cdiv>
+          \u003Clabel>Seçim\u003C/label>
+          \u003Cselect id=\"bet-choice\">
+            \u003Coption value=\"high\">Yüksek Zar (4, 5, 6 → x2)\u003C/option>
+            \u003Coption value=\"six\">Tam 6 Yakala (→ x5)\u003C/option>
+            \u003Coption value=\"red\">Kırmızı / Şampiyon Rengi (→ x2)\u003C/option>
+          \u003C/select>
+        \u003C/div>
+      \u003C/div>
+      \u003Cbutton class=\"gold\" onclick=\"playCasino()\">Bahsi Oyna\u003C/button>
+      \u003Cp id=\"casino-result\" style=\"margin-top:10px; color:var(--text);\">\u003C/p>
+    \u003C/section>
+
+    \u003C!-- 5. FİREBASE BULUT KAYIT & ONLİNE PVP -->
+    \u003Csection id=\"tab-online\" class=\"card hidden\">
+      \u003Ch2>Firebase Bulut Kayıt & Online PvP\u003C/h2>
+      \u003Cp>Firebase Realtime Database URL'ini girerek kariyerini buluta kaydet ve açık odalar üzerinden diğer oyuncularla eşleş.\u003C/p>
+      \u003Cdiv class=\"grid-2\" style=\"margin:12px 0;\">
+        \u003Cdiv>
+          \u003Clabel>Firebase Realtime DB URL (ör. https://proje-default-rtdb.firebaseio.com)\u003C/label>
+          \u003Cinput id=\"fb-url\" placeholder=\"https://senin-projen-default-rtdb.firebaseio.com\" />
+        \u003C/div>
+        \u003Cdiv>
+          \u003Clabel>PvP Oda Kodu\u003C/label>
+          \u003Cinput id=\"fb-room\" value=\"kafes-arena-1\" />
+        \u003C/div>
+      \u003C/div>
+      \u003Cdiv style=\"display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;\">
+        \u003Cbutton onclick=\"cloudSave()\">Buluta Kaydet\u003C/button>
+        \u003Cbutton class=\"secondary\" onclick=\"cloudLoad()\">Buluttan Yükle\u003C/button>
+        \u003Cbutton class=\"ok\" onclick=\"pvpMatch()\">Online PvP Rakip Bul / Meydan Oku\u003C/button>
+      \u003C/div>
+      \u003Cdiv class=\"log\" id=\"online-log\">Hazır. Yerel kayıt tarayıcıda otomatik tutulur.\u003C/div>
+    \u003C/section>
+  \u003C/main>
+
+  \u003Cnav class=\"bottom\">
+    \u003Cbutton id=\"nav-career\" class=\"active\" onclick=\"switchTab('career')\">Kariyer\u003C/button>
+    \u003Cbutton id=\"nav-camp\" onclick=\"switchTab('camp')\">Kamp\u003C/button>
+    \u003Cbutton id=\"nav-fight\" onclick=\"switchTab('fight')\">Kafes\u003C/button>
+    \u003Cbutton id=\"nav-shop\" onclick=\"switchTab('shop')\">Mağaza\u003C/button>
+    \u003Cbutton id=\"nav-online\" onclick=\"switchTab('online')\">Online\u003C/button>
+  \u003C/nav>
+
+  \u003Cscript>
+    const STORAGE_KEY = \"octagon_pro_tr_save_v1\";
+
+    const RIVALS = \\[
+      { rank: 16, name: \"Kaan 'Demir Bilek' Yılmaz\", style: \"Boksör\", ovr: 58, purse: 15000 },
+      { rank: 15, name: \"Emre 'Fırtına' Kaya\", style: \"Kickboksçu\", ovr: 61, purse: 18000 },
+      { rank: 14, name: \"Burak 'Çelik' Demir\", style: \"Güreşçi\", ovr: 64, purse: 22000 },
+      { rank: 13, name: \"Mert 'Kobra' Arslan\", style: \"Muay Thai\", ovr: 67, purse: 26000 },
+      { rank: 12, name: \"Hakan 'Boğa' Çelik\", style: \"Brawler\", ovr: 70, purse: 30000 },
+      { rank: 11, name: \"Tolga 'Gölge' Yıldız\", style: \"Kontra\", ovr: 72, purse: 35000 },
+      { rank: 10, name: \"Serkan 'Kurt' Şahin\", style: \"Güreşçi\", ovr: 75, purse: 40000 },
+      { rank: 9,  name: \"Deniz 'Kasırga' Aydın\", style: \"Striker\", ovr: 77, purse: 46000 },
+      { rank: 8,  name: \"Oğuz 'Han' Özdemir\", style: \"All-Round\", ovr: 80, purse: 52000 },
+      { rank: 7,  name: \"Cem 'Yıldırım' Koç\", style: \"Boksör\", ovr: 82, purse: 60000 },
+      { rank: 6,  name: \"Arda 'Savaşçı' Kurt\", style: \"Grappler\", ovr: 85, purse: 70000 },
+      { rank: 5,  name: \"Barış 'Akrep' Doğan\", style: \"Kickboksçu\", ovr: 87, purse: 82000 },
+      { rank: 4,  name: \"Yiğit 'Kaplan' Aksoy\", style: \"Striker\", ovr: 90, purse: 95000 },
+      { rank: 3,  name: \"Alper 'Tufan' Karahan\", style: \"Grappler\", ovr: 92, purse: 115000 },
+      { rank: 2,  name: \"Tarkan 'Efsane' Bozkurt\", style: \"All-Round\", ovr: 95, purse: 140000 },
+      { rank: 1,  name: \"Batur 'Şampiyon' Alparslan\", style: \"Kemer Sahibi\", ovr: 98, purse: 200000 }
+    \\];
+
+    const SHOP_ITEMS = \\[
+      { id: \"gloves\", name: \"Pro Eldiven Seti\", desc: \"Yumruk hasarı +6\", cost: 12000, apply: s => { s.stats.power += 6; } },
+      { id: \"mat\", name: \"Kafes & Güreş Minderi\", desc: \"Güreş ve teknik +6\", cost: 14000, apply: s => { s.stats.tech += 6; } },
+      { id: \"car\", name: \"Garaj: Spor Coupe\", desc: \"Prestij ve kondisyon +5\", cost: 45000, apply: s => { s.stats.staminaMax += 10; s.garage.push(\"Spor Coupe\"); } },
+      { id: \"villa\", name: \"VIP Kamp Villası\", desc: \"Kamp hazırlık bonusu +15%\", cost: 75000, apply: s => { s.campBonus += 15; s.garage.push(\"VIP Villa\"); } }
+    \\];
+
+    function defaultState() {
+      return {
+        name: \"Mert Karaca\",
+        money: 50000,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        rankIndex: 0, // 0 -> #16, 15 -> #1 Şampiyon
+        weight: 78.4,
+        targetWeight: 77.1,
+        campDay: 0,
+        campPrep: 0,
+        campBonus: 0,
+        injury: null, // { name, days }
+        stats: { power: 62, tech: 60, staminaMax: 100 },
+        garage: \\[\\],
+        fbUrl: \"\",
+        fbRoom: \"kafes-arena-1\"
+      };
+    }
+
+    let state = loadState();
+    let bout = null;
+    let animId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderHUD();
+    }
+
+    function resetSave() {
+      state = defaultState();
+      bout = null;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      \\[\"career\", \"camp\", \"fight\", \"shop\", \"online\"\\].forEach(t => {
+        document.getElementById(\"tab-\" + t).classList.toggle(\"hidden\", t !== tab);
+        document.getElementById(\"nav-\" + t).classList.toggle(\"active\", t === tab);
+      });
+      if (tab === \"fight\") ensureBoutReady();
+      renderAll();
+    }
+
+    function renderHUD() {
+      const currentRival = RIVALS\\[Math.min(state.rankIndex, RIVALS.length - 1)\\];
+      document.getElementById(\"hud-money\").textContent = state.money.toLocaleString(\"tr-TR\") + \" ₺\";
+      document.getElementById(\"hud-rank\").textContent = state.rankIndex >= 15 ? \"#1 ŞAMPİYON\" : \"#\" + currentRival.rank;
+      document.getElementById(\"hud-record\").textContent = \\`${state.wins}-${state.losses}-${state.draws}\\`;
+      document.getElementById(\"hud-weight\").textContent = state.weight.toFixed(1) + \" kg\";
+      document.getElementById(\"hud-inj\").textContent = state.injury ? \\`${state.injury.name} (${state.injury.days}g)\\` : \"Yok\";
+    }
+
+    function saveProfile() {
+      const n = document.getElementById(\"inp-name\").value.trim();
+      const tw = parseFloat(document.getElementById(\"inp-target-wt\").value);
+      if (n) state.name = n;
+      if (!isNaN(tw) && tw >= 55 && tw \u003C= 120) state.targetWeight = tw;
+      saveState();
+      renderRoster();
+    }
+
+    function renderRoster() {
+      document.getElementById(\"inp-name\").value = state.name;
+      document.getElementById(\"inp-target-wt\").value = state.targetWeight.toFixed(1);
+
+      const box = document.getElementById(\"roster-list\");
+      box.innerHTML = \"\";
+      \\[...RIVALS\\].reverse().forEach(r => {
+        const idx = RIVALS.findIndex(x => x.rank === r.rank);
+        const isNext = idx === state.rankIndex;
+        const beaten = idx \u003C state.rankIndex;
+        const div = document.createElement(\"div\");
+        div.className = \"roster-item\";
+        div.innerHTML = \\`
+          \u003Cdiv>
+            \u003Cstrong>#${r.rank} ${r.name}\u003C/strong>
+            \u003Cdiv style=\"font-size:12px; color:var(--muted);\">Stil: ${r.style} • OVR: ${r.ovr} • Ödül: ${r.purse.toLocaleString(\"tr-TR\")} ₺\u003C/div>
+          \u003C/div>
+          \u003Cdiv style=\"display:flex; align-items:center; gap:8px;\">
+            ${r.rank === 1 ? '\u003Cspan class=\"tag champ\">KEMER\u003C/span>' : ''}
+            ${beaten ? '\u003Cspan class=\"tag\">Geçildi\u003C/span>' : ''}
+            ${isNext ? \\`\u003Cbutton onclick=\"startFight(${idx})\">Maça Çık\u003C/button>\\` : ''}
+          \u003C/div>
+        \\`;
+        box.appendChild(div);
+      });
+    }
+
+    function doCampDrill(type) {
+      if (state.campDay >= 3) {
+        alert(\"3 günlük kamp tamamlandı! Maça çıkabilir veya yeni kariyer/maç sonrası kamp yapabilirsin.\");
+        return;
+      }
+      state.campDay += 1;
+      const bonus = state.campBonus;
+      if (type === \"striking\") {
+        state.stats.power += 2;
+        state.campPrep = Math.min(100, state.campPrep + 30 + bonus);
+      } else if (type === \"grappling\") {
+        state.stats.tech += 2;
+        state.campPrep = Math.min(100, state.campPrep + 32 + bonus);
+      } else if (type === \"weightcut\") {
+        state.weight = Math.max(state.targetWeight, +(state.weight - 1.3).toFixed(1));
+        state.campPrep = Math.min(100, state.campPrep + 28 + bonus);
+      }
+      if (Math.random() \u003C 0.22) {
+        const injList = \\[\"Sağ El Burkulması\", \"Sol Diz Zorlanması\", \"Kaş Açılması\"\\];
+        state.injury = { name: injList\\[Math.floor(Math.random() \\* injList.length)\\], days: 2 };
+      }
+      saveState();
+      renderCamp();
+    }
+
+    function healInjury() {
+      if (!state.injury) return;
+      const cost = 8000;
+      if (state.money \u003C cost) {
+        alert(\"Tedavi için yeterli bakiye yok (8.000 ₺ gerekli).\");
+        return;
+      }
+      state.money -= cost;
+      state.injury = null;
+      saveState();
+      renderCamp();
+    }
+
+    function renderCamp() {
+      document.getElementById(\"camp-day\").textContent = \\`${state.campDay} / 3\\`;
+      document.getElementById(\"camp-prep\").textContent = \\`%${state.campPrep}\\`;
+      document.getElementById(\"bar-camp\").style.width = \\`${state.campPrep}%\\`;
+      const diff = Math.abs(state.weight - state.targetWeight);
+      const weighEl = document.getElementById(\"weigh-status\");
+      if (diff \u003C= 0.2) {
+        weighEl.textContent = \"Tartı Geçildi ✓\";
+        weighEl.style.color = \"var(--ok)\";
+      } else {
+        weighEl.textContent = \\`+${diff.toFixed(1)} kg Fazla\\`;
+        weighEl.style.color = \"var(--warn)\";
+      }
+
+      const clinic = document.getElementById(\"clinic-box\");
+      if (state.injury) {
+        clinic.innerHTML = \\`
+          \u003Cp>\u003Cspan class=\"tag inj\">${state.injury.name}\u003C/span> — Sakatlık maça çıkarken performansını düşürür.\u003C/p>
+          \u003Cbutton class=\"ok\" onclick=\"healInjury()\">Klinikte Tedavi Ol (8.000 ₺)\u003C/button>
+        \\`;
+      } else {
+        clinic.innerHTML = \\`\u003Cp style=\"color:var(--ok);\">Şu anda aktif sakatlığın bulunmuyor.\u003C/p>\\`;
+      }
+    }
+
+    function ensureBoutReady() {
+      if (!bout) {
+        startFight(Math.min(state.rankIndex, RIVALS.length - 1), false);
+      }
+    }
+
+    function startFight(rivalIdx, switchToFight = true) {
+      const rival = RIVALS\\[rivalIdx\\] || RIVALS\\[0\\];
+      const injPenalty = state.injury ? 0.82 : 1.0;
+      const campMult = 1 + (state.campPrep / 250);
+      bout = {
+        rival,
+        round: 1,
+        maxRounds: 3,
+        clock: 120,
+        pHp: 100,
+        pSt: state.stats.staminaMax,
+        pMaxSt: state.stats.staminaMax,
+        eHp: 100,
+        eSt: 100,
+        eMaxSt: 100,
+        pX: 250,
+        eX: 520,
+        pAction: \"idle\",
+        eAction: \"idle\",
+        campMult,
+        injPenalty,
+        done: false
+      };
+      document.getElementById(\"fight-title\").textContent = \\`${state.name} vs ${rival.name}\\`;
+      document.getElementById(\"p-label\").textContent = \\`${state.name} (${state.weight.toFixed(1)} kg)\\`;
+      document.getElementById(\"e-label\").textContent = \\`${rival.name} (#${rival.rank})\\`;
+      document.getElementById(\"fight-log\").innerHTML = \\`\u003Cdiv>Kafes kapısı kapandı! \u003Cstrong>${rival.name}\u003C/strong> ile #${rival.rank} maçı başladı.\u003C/div>\\`;
+      if (switchToFight) switchTab(\"fight\");
+      updateFightUI();
+      startLoop();
+    }
+
+    function appendLog(msg) {
+      const el = document.getElementById(\"fight-log\");
+      const d = document.createElement(\"div\");
+      d.innerHTML = msg;
+      el.prepend(d);
+    }
+
+    function playerMove(move) {
+      if (!bout || bout.done) return;
+      const costs = { jab: 8, hook: 20, takedown: 16, guard: -12 };
+      const cost = costs\\[move\\] ?? 10;
+      if (cost > 0 && bout.pSt \u003C cost) {
+        appendLog(\\`\u003Cspan style=\"color:var(--warn);\">Yorgunsun! Gard al veya daha hafif vuruş seç.\u003C/span>\\`);
+        return;
+      }
+      bout.pSt = Math.max(0, Math.min(bout.pMaxSt, bout.pSt - cost));
+      bout.pAction = move;
+      bout.pX = Math.min(bout.eX - 65, bout.pX + 45);
+
+      const powerFactor = (state.stats.power / 65) \\* bout.campMult \\* bout.injPenalty;
+      const techFactor = state.stats.tech / 65;
+
+      if (move === \"jab\") {
+        const dmg = Math.round((8 + Math.random() \\* 6) \\* powerFactor);
+        bout.eHp = Math.max(0, bout.eHp - dmg);
+        appendLog(\\`\u003Cstrong>${state.name}\u003C/strong> direkt vurdu: \u003Cstrong>-${dmg} HP\u003C/strong>.\\`);
+      } else if (move === \"hook\") {
+        const hitChance = 0.68 \\* techFactor;
+        if (Math.random() \u003C Math.min(0.92, hitChance)) {
+          const dmg = Math.round((16 + Math.random() \\* 10) \\* powerFactor);
+          bout.eHp = Math.max(0, bout.eHp - dmg);
+          appendLog(\\`\u003Cspan style=\"color:#fbbf24;\">Ağır vuruş isabet etti! Rakip \u003Cstrong>-${dmg} HP\u003C/strong>.\u003C/span>\\`);
+        } else {
+          appendLog(\\`Ağır vuruş boşa gitti, rakip sıyrıldı.\\`);
+        }
+      } else if (move === \"takedown\") {
+        if (Math.random() \u003C Math.min(0.9, 0.62 \\* techFactor)) {
+          const dmg = Math.round((12 + Math.random() \\* 7) \\* techFactor);
+          bout.eHp = Math.max(0, bout.eHp - dmg);
+          bout.eSt = Math.max(0, bout.eSt - 14);
+          appendLog(\\`Güreş takedown başarılı! Rakip yere indi (\u003Cstrong>-${dmg} HP\u003C/strong>, -14 STAM).\\`);
+        } else {
+          appendLog(\\`Rakip takedown savunması yaptı.\\`);
+        }
+      } else if (move === \"guard\") {
+        bout.pSt = Math.min(bout.pMaxSt, bout.pSt + 14);
+        appendLog(\\`${state.name} gard aldı ve nefes topladı (+14 STAM).\\`);
+      }
+
+      // Rakip karşı hamlesi
+      if (bout.eHp > 0) {
+        const ePow = bout.rival.ovr / 75;
+        bout.eAction = \"strike\";
+        bout.eX = Math.max(bout.pX + 65, bout.eX - 40);
+        const guardRed = move === \"guard\" ? 0.45 : 1.0;
+        const eDmg = Math.max(3, Math.round((7 + Math.random() \\* 8) \\* ePow \\* guardRed));
+        bout.pHp = Math.max(0, bout.pHp - eDmg);
+        appendLog(\\`${bout.rival.name} karşılık verdi: \u003Cspan style=\"color:#f87171;\">-${eDmg} HP\u003C/span>.\\`);
+      }
+
+      bout.clock = Math.max(0, bout.clock - 12);
+      if (bout.clock === 0) {
+        if (bout.round \u003C bout.maxRounds && bout.pHp > 0 && bout.eHp > 0) {
+          bout.round += 1;
+          bout.clock = 120;
+          bout.pSt = Math.min(bout.pMaxSt, bout.pSt + 25);
+          bout.eSt = Math.min(bout.eMaxSt, bout.eSt + 25);
+          appendLog(\\`\u003Cstrong>Raunt ${bout.round} başladı!\u003C/strong>\\`);
+        } else {
+          finishBout(bout.pHp >= bout.eHp);
+          return;
+        }
+      }
+
+      if (bout.eHp \u003C= 0) finishBout(true);
+      else if (bout.pHp \u003C= 0) finishBout(false);
+      updateFightUI();
+    }
+
+    function finishBout(won) {
+      bout.done = true;
+      stopLoop();
+      if (won) {
+        state.wins += 1;
+        state.money += bout.rival.purse;
+        if (state.rankIndex \u003C RIVALS.length - 1) state.rankIndex += 1;
+        appendLog(\\`\u003Cspan style=\"color:var(--ok);\">\u003Cstrong>KAZANDIN!\u003C/strong> +${bout.rival.purse.toLocaleString(\"tr-TR\")} ₺ ödül kazandın.\u003C/span>\\`);
+      } else {
+        state.losses += 1;
+        const half = Math.round(bout.rival.purse \\* 0.25);
+        state.money += half;
+        appendLog(\\`\u003Cspan style=\"color:var(--danger);\">\u003Cstrong>MAĞLUP OLDUN.\u003C/strong> +${half.toLocaleString(\"tr-TR\")} ₺ maç başı aldın.\u003C/span>\\`);
+      }
+      state.campDay = 0;
+      state.campPrep = 0;
+      saveState();
+      updateFightUI();
+    }
+
+    function updateFightUI() {
+      if (!bout) return;
+      document.getElementById(\"fight-round\").textContent = \\`Raunt ${bout.round} / ${bout.maxRounds} • ${bout.clock} sn\\`;
+      document.getElementById(\"p-hp-txt\").textContent = \\`${Math.round(bout.pHp)} HP • ${Math.round(bout.pSt)} STAM\\`;
+      document.getElementById(\"e-hp-txt\").textContent = \\`${Math.round(bout.eHp)} HP • ${Math.round(bout.eSt)} STAM\\`;
+      document.getElementById(\"p-hp-bar\").style.width = \\`${bout.pHp}%\\`;
+      document.getElementById(\"p-st-bar\").style.width = \\`${(bout.pSt / bout.pMaxSt) \\* 100}%\\`;
+      document.getElementById(\"e-hp-bar\").style.width = \\`${bout.eHp}%\\`;
+      document.getElementById(\"e-st-bar\").style.width = \\`${(bout.eSt / bout.eMaxSt) \\* 100}%\\`;
+      const locked = bout.done;
+      \\[\"btn-jab\", \"btn-hook\", \"btn-takedown\", \"btn-guard\"\\].forEach(id => {
+        document.getElementById(id).disabled = locked;
+      });
+    }
+
+    function startLoop() {
+      stopLoop();
+      const canvas = document.getElementById(\"cage\");
+      const ctx = canvas.getContext(\"2d\");
+      let t = 0;
+      function frame() {
+        t += 0.08;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Kafes çizgileri
+        ctx.strokeStyle = \"#2b354b\";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+        ctx.fillStyle = \"#121826\";
+        ctx.fillRect(26, 200, canvas.width - 52, 72);
+
+        const bobP = Math.sin(t) \\* 4;
+        const bobE = Math.cos(t) \\* 4;
+
+        // Oyuncu (Kırmızı/Cyan)
+        ctx.fillStyle = \"#38bdf8\";
+        ctx.beginPath();
+        ctx.arc(bout ? bout.pX : 250, 155 + bobP, 20, 0, Math.PI \\* 2);
+        ctx.fill();
+        ctx.fillStyle = \"#e11d48\";
+        ctx.fillRect((bout ? bout.pX : 250) + 18, 152 + bobP, 14, 12);
+
+        // Rakip (Amber)
+        ctx.fillStyle = \"#f59e0b\";
+        ctx.beginPath();
+        ctx.arc(bout ? bout.eX : 520, 155 + bobE, 20, 0, Math.PI \\* 2);
+        ctx.fill();
+        ctx.fillStyle = \"#ef4444\";
+        ctx.fillRect((bout ? bout.eX : 520) - 32, 152 + bobE, 14, 12);
+
+        animId = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    function stopLoop() {
+      if (animId) cancelAnimationFrame(animId);
+      animId = null;
+    }
+
+    function renderShop() {
+      const wrap = document.getElementById(\"shop-items\");
+      wrap.innerHTML = \"\";
+      SHOP_ITEMS.forEach(item => {
+        const card = document.createElement(\"div\");
+        card.className = \"roster-item\";
+        card.innerHTML = \\`
+          \u003Cdiv>
+            \u003Cstrong>${item.name}\u003C/strong>
+            \u003Cdiv style=\"font-size:12px; color:var(--muted);\">${item.desc}\u003C/div>
+          \u003C/div>
+          \u003Cbutton class=\"secondary\" onclick=\"buyShop('${item.id}')\">${item.cost.toLocaleString(\"tr-TR\")} ₺\u003C/button>
+        \\`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function buyShop(id) {
+      const item = SHOP_ITEMS.find(x => x.id === id);
+      if (!item) return;
+      if (state.money \u003C item.cost) {
+        alert(\"Bakiye yetersiz.\");
+        return;
+      }
+      state.money -= item.cost;
+      item.apply(state);
+      saveState();
+      renderShop();
+    }
+
+    function playCasino() {
+      const bet = Math.floor(Number(document.getElementById(\"bet-amount\").value));
+      const choice = document.getElementById(\"bet-choice\").value;
+      if (!bet || bet \u003C= 0 || bet > state.money) {
+        document.getElementById(\"casino-result\").textContent = \"Geçerli bir bahis tutarı gir.\";
+        return;
+      }
+      const roll = Math.floor(Math.random() \\* 6) + 1;
+      let mult = 0;
+      if (choice === \"high\" && roll >= 4) mult = 2;
+      if (choice === \"six\" && roll === 6) mult = 5;
+      if (choice === \"red\" && roll % 2 === 0) mult = 2;
+
+      state.money -= bet;
+      if (mult > 0) {
+        const win = bet \\* mult;
+        state.money += win;
+        document.getElementById(\"casino-result\").innerHTML =
+          \\`Zar \u003Cstrong>${roll}\u003C/strong> geldi — \u003Cspan style=\"color:var(--ok);\">+${win.toLocaleString(\"tr-TR\")} ₺ kazandın!\u003C/span>\\`;
+      } else {
+        document.getElementById(\"casino-result\").innerHTML =
+          \\`Zar \u003Cstrong>${roll}\u003C/strong> geldi — \u003Cspan style=\"color:var(--danger);\">-${bet.toLocaleString(\"tr-TR\")} ₺ kayıp.\u003C/span>\\`;
+      }
+      saveState();
+    }
+
+    function logOnline(msg) {
+      const el = document.getElementById(\"online-log\");
+      el.innerHTML = \\`\u003Cdiv>${msg}\u003C/div>\\` + el.innerHTML;
+    }
+
+    function getCleanFbBase() {
+      const raw = document.getElementById(\"fb-url\").value.trim().replace(/\\\\/+$/, \"\");
+      state.fbUrl = raw;
+      state.fbRoom = document.getElementById(\"fb-room\").value.trim() || \"kafes-arena-1\";
+      saveState();
+      return raw;
+    }
+
+    async function cloudSave() {
+      const base = getCleanFbBase();
+      if (!base) {
+        logOnline(\"Önce geçerli bir Firebase Realtime Database URL gir.\");
+        return;
+      }
+      const safeKey = encodeURIComponent(state.name.toLowerCase().replace(/\\[^a-z0-9\\_-\\]/g, \"\\_\") || \"dovuscu\");
+      try {
+        const res = await fetch(\\`${base}/players/${safeKey}.json\\`, {
+          method: \"PUT\",
+          headers: { \"Content-Type\": \"application/json\" },
+          body: JSON.stringify({ ...state, updatedAt: Date.now() })
+        });
+        if (!res.ok) throw new Error(\"HTTP \" + res.status);
+        logOnline(\\`Bulut kaydı güncellendi (${state.name}).\\`);
+      } catch (e) {
+        logOnline(\\`Bulut kayıt hatası: ${e.message}. Firebase kurallarını kontrol et.\\`);
+      }
+    }
+
+    async function cloudLoad() {
+      const base = getCleanFbBase();
+      if (!base) {
+        logOnline(\"Önce geçerli bir Firebase Realtime Database URL gir.\");
+        return;
+      }
+      const safeKey = encodeURIComponent(state.name.toLowerCase().replace(/\\[^a-z0-9\\_-\\]/g, \"\\_\") || \"dovuscu\");
+      try {
+        const res = await fetch(\\`${base}/players/${safeKey}.json\\`);
+        if (!res.ok) throw new Error(\"HTTP \" + res.status);
+        const data = await res.json();
+        if (!data) {
+          logOnline(\"Bulutta bu isimle kayıt bulunamadı.\");
+          return;
+        }
+        state = { ...defaultState(), ...data };
+        saveState();
+        renderAll();
+        logOnline(\\`Bulut kaydı yüklendi (${state.name}).\\`);
+      } catch (e) {
+        logOnline(\\`Bulut okuma hatası: ${e.message}.\\`);
+      }
+    }
+
+    async function pvpMatch() {
+      const base = getCleanFbBase();
+      const room = document.getElementById(\"fb-room\").value.trim() || \"kafes-arena-1\";
+      if (!base) {
+        logOnline(\"Online PvP için Firebase Realtime Database URL gir.\");
+        return;
+      }
+      try {
+        const res = await fetch(\\`${base}/rooms/${encodeURIComponent(room)}.json\\`);
+        const roomData = res.ok ? await res.json() : null;
+        await fetch(\\`${base}/rooms/${encodeURIComponent(room)}.json\\`, {
+          method: \"PUT\",
+          headers: { \"Content-Type\": \"application/json\" },
+          body: JSON.stringify({
+            challenger: state.name,
+            ovr: state.stats.power + state.stats.tech,
+            ts: Date.now()
+          })
+        });
+        if (roomData && roomData.challenger && roomData.challenger !== state.name) {
+          logOnline(\\`Rakip bulundu: \u003Cstrong>${roomData.challenger}\u003C/strong> (Oda: ${room})! Kafes maçına geçiliyor.\\`);
+          startFight(Math.min(state.rankIndex, RIVALS.length - 1), true);
+        } else {
+          logOnline(\\`\u003Cstrong>${room}\u003C/strong> odasına giriş yapıldı, başka oyuncu bekleniyor.\\`);
+        }
+      } catch (e) {
+        logOnline(\\`PvP bağlantı hatası: ${e.message}\\`);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById(\"fb-url\").value = state.fbUrl || \"\";
+      document.getElementById(\"fb-room\").value = state.fbRoom || \"kafes-arena-1\";
+      renderHUD();
+      renderRoster();
+      renderCamp();
+      renderShop();
+      updateFightUI();
+    }
+
+    renderAll();
+  \u003C/script>
+\u003C/body>
+\u003C/html>
