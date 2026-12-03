@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCTAGON PRO — Türkçe MMA Simülasyon Oyunu</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141821;
+      --panel-2: #1c2230;
+      --accent: #e11d48;
+      --accent-2: #f59e0b;
+      --ok: #10b981;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #273042;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #171c28 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand span.badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .hud { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill strong { color: var(--accent-2); }
+    main { max-width: 980px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    h2, h3 { margin: 0 0 10px; }
+    p { margin: 6px 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.ok { background: var(--ok); color: #052e16; }
+    button.gold { background: var(--accent-2); color: #1f1300; }
+    input, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .bar-wrap { background: #0c0f16; border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .bar { height: 100%; transition: width 0.25s ease; }
+    .hp { background: var(--danger); }
+    .stam { background: #38bdf8; }
+    .camp { background: var(--ok); }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #262f42; color: #e5e7eb; }
+    .tag.champ { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .tag.inj { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    canvas {
+      width: 100%;
+      max-width: 780px;
+      height: 300px;
+      display: block;
+      margin: 0 auto 12px;
+      background: #090c12;
+      border: 2px solid #2b354b;
+      border-radius: 12px;
+    }
+    .log {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #0c0f16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(14, 17, 24, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px;
+      gap: 4px;
+    }
+    nav.bottom button {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    nav.bottom button.active { background: var(--accent); color: #fff; }
+    .hidden { display: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>OCTAGON PRO</span>
+      <span class="badge">TÜRKİYE MMA</span>
+    </div>
+    <div class="hud">
+      <div class="pill">Bakiye: <strong id="hud-money">50.000 ₺</strong></div>
+      <div class="pill">Sıra: <strong id="hud-rank">#16</strong></div>
+      <div class="pill">Derece: <strong id="hud-record">0-0-0</strong></div>
+      <div class="pill">Kilo: <strong id="hud-weight">77.1 kg</strong></div>
+      <div class="pill">Sakatlık: <strong id="hud-inj">Yok</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-career" class="card">
+      <h2>Kariyer & Kemer Yolculuğu (#16 → #1 Şampiyon)</h2>
+      <p>Gerçekçi kurgu Türk dövüşçüler arasında yüksel, 3 günlük kamp ve tartı sürecini tamamla, kemer maçına çık.</p>
+      <div class="grid-2" style="margin: 12px 0;">
+        <div>
+          <label>Dövüşçü Adı</label>
+          <input id="inp-name" maxlength="28" />
+        </div>
+        <div>
+          <label>Hedef Kilo Sınırı (kg)</label>
+          <input id="inp-target-wt" type="number" step="0.1" min="65" max="95" />
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <button onclick="saveProfile()">Profili Kaydet</button>
+        <button class="secondary" onclick="resetSave()">Yeni Kariyer Başlat</button>
+      </div>
+      <h3>15 Rakip Sıralaması</h3>
+      <div id="roster-list"></div>
+    </section>
+
+    <section id="tab-camp" class="card hidden">
+      <h2>3 Günlük Kamp, Tartı & Sakatlık Kliniği</h2>
+      <p>Maç öncesi 3 günlük kampı tamamla, tartıda hedef kiloyu tuttur ve varsa sakatlıklarını tedavi et.</p>
+      <div class="grid-3" style="margin:12px 0;">
+        <div class="pill">Kamp Günü: <strong id="camp-day">0 / 3</strong></div>
+        <div class="pill">Kamp Hazırlığı: <strong id="camp-prep">%0</strong></div>
+        <div class="pill">Tartı Durumu: <strong id="weigh-status">Bekleniyor</strong></div>
+      </div>
+      <div class="bar-wrap" style="margin-bottom:12px;">
+        <div id="bar-camp" class="bar camp" style="width:0%"></div>
+      </div>
+      <div class="grid-3">
+        <button onclick="doCampDrill('striking')">1. Gün: Striker Kampı (+Güç, -Kondisyon)</button>
+        <button onclick="doCampDrill('grappling')">2. Gün: Güreş & BJJ Kampı (+Teknik)</button>
+        <button class="gold" onclick="doCampDrill('weightcut')">3. Gün: Kilo Kesme & Tartı</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+      <h3>Sakatlık Kliniği</h3>
+      <div id="clinic-box"></div>
+    </section>
+
+    <section id="tab-fight" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 id="fight-title">Kafes Maçı</h2>
+        <span class="tag" id="fight-round">Raunt 1 / 3 • 02:00</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <strong id="p-label">Sen</strong>
+            <span id="p-hp-txt">100 HP • 100 STAM</span>
+          </div>
+          <div class="bar-wrap" style="margin:4px 0;"><div id="p-hp-bar" class="bar hp" style="width:100%"></div></div>
+          <div class="bar-wrap"><div id="p-st-bar" class="bar stam" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <strong id="e-label">Rakip</strong>
+            <span id="e-hp-txt">100 HP • 100 STAM</span>
+          </div>
+          <div class="bar-wrap" style="margin:4px 0;"><div id="e-hp-bar" class="bar hp" style="width:100%"></div></div>
+          <div class="bar-wrap"><div id="e-st-bar" class="bar stam" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <canvas id="cage" width="780" height="300"></canvas>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button id="btn-jab" onclick="playerMove('jab')">Direkt / Jab (Düşük Stamina)</button>
+        <button id="btn-hook" class="gold" onclick="playerMove('hook')">Ağır Kroşe / Tekme (Yüksek Hasar)</button>
+        <button id="btn-takedown" class="secondary" onclick="playerMove('takedown')">Güreş / Takedown & Kontrol</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button id="btn-guard" class="secondary" style="flex:1;" onclick="playerMove('guard')">Gard Al & Nefes Topla</button>
+        <button class="secondary" onclick="switchTab('career')">Kariyere Dön</button>
+      </div>
+      <div class="log" id="fight-log"></div>
+    </section>
+
+    <section id="tab-shop" class="card hidden">
+      <h2>Yaşam, Garaj & VIP Casino</h2>
+      <p>Maç kazançlarını ekipman, garaj araçları, yaşam tarzı yükseltmeleri veya VIP masalarda değerlendir.</p>
+      <h3>Ekipman & Yaşam Mağazası</h3>
+      <div class="grid-2" id="shop-items"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+      <h3>VIP Casino — Yüksek Bahis Zar & Rulet</h3>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Bahis Tutarı (₺)</label>
+          <input id="bet-amount" type="number" min="1000" step="1000" value="5000" />
+        </div>
+        <div>
+          <label>Seçim</label>
+          <select id="bet-choice">
+            <option value="high">Yüksek Zar (4, 5, 6 → x2)</option>
+            <option value="six">Tam 6 Yakala (→ x5)</option>
+            <option value="red">Kırmızı / Şampiyon Rengi (→ x2)</option>
+          </select>
+        </div>
+      </div>
+      <button class="gold" onclick="playCasino()">Bahsi Oyna</button>
+      <p id="casino-result" style="margin-top:10px; color:var(--text);"></p>
+    </section>
+
+    <section id="tab-online" class="card hidden">
+      <h2>Firebase Bulut Kayıt & Online PvP</h2>
+      <p>Firebase Realtime Database URL'ini girerek kariyerini buluta kaydet ve açık odalar üzerinden diğer oyuncularla eşleş.</p>
+      <div class="grid-2" style="margin:12px 0;">
+        <div>
+          <label>Firebase Realtime DB URL (ör. https://proje-default-rtdb.firebaseio.com)</label>
+          <input id="fb-url" placeholder="https://senin-projen-default-rtdb.firebaseio.com" />
+        </div>
+        <div>
+          <label>PvP Oda Kodu</label>
+          <input id="fb-room" value="kafes-arena-1" />
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button onclick="cloudSave()">Buluta Kaydet</button>
+        <button class="secondary" onclick="cloudLoad()">Buluttan Yükle</button>
+        <button class="ok" onclick="pvpMatch()">Online PvP Rakip Bul / Meydan Oku</button>
+      </div>
+      <div class="log" id="online-log">Hazır. Yerel kayıt tarayıcıda otomatik tutulur.</div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button id="nav-career" class="active" onclick="switchTab('career')">Kariyer</button>
+    <button id="nav-camp" onclick="switchTab('camp')">Kamp</button>
+    <button id="nav-fight" onclick="switchTab('fight')">Kafes</button>
+    <button id="nav-shop" onclick="switchTab('shop')">Mağaza</button>
+    <button id="nav-online" onclick="switchTab('online')">Online</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "octagon_pro_tr_save_v1";
+
+    const RIVALS = [
+      { rank: 16, name: "Kaan 'Demir Bilek' Yılmaz", style: "Boksör", ovr: 58, purse: 15000 },
+      { rank: 15, name: "Emre 'Fırtına' Kaya", style: "Kickboksçu", ovr: 61, purse: 18000 },
+      { rank: 14, name: "Burak 'Çelik' Demir", style: "Güreşçi", ovr: 64, purse: 22000 },
+      { rank: 13, name: "Mert 'Kobra' Arslan", style: "Muay Thai", ovr: 67, purse: 26000 },
+      { rank: 12, name: "Hakan 'Boğa' Çelik", style: "Brawler", ovr: 70, purse: 30000 },
+      { rank: 11, name: "Tolga 'Gölge' Yıldız", style: "Kontra", ovr: 72, purse: 35000 },
+      { rank: 10, name: "Serkan 'Kurt' Şahin", style: "Güreşçi", ovr: 75, purse: 40000 },
+      { rank: 9,  name: "Deniz 'Kasırga' Aydın", style: "Striker", ovr: 77, purse: 46000 },
+      { rank: 8,  name: "Oğuz 'Han' Özdemir", style: "All-Round", ovr: 80, purse: 52000 },
+      { rank: 7,  name: "Cem 'Yıldırım' Koç", style: "Boksör", ovr: 82, purse: 60000 },
+      { rank: 6,  name: "Arda 'Savaşçı' Kurt", style: "Grappler", ovr: 85, purse: 70000 },
+      { rank: 5,  name: "Barış 'Akrep' Doğan", style: "Kickboksçu", ovr: 87, purse: 82000 },
+      { rank: 4,  name: "Yiğit 'Kaplan' Aksoy", style: "Striker", ovr: 90, purse: 95000 },
+      { rank: 3,  name: "Alper 'Tufan' Karahan", style: "Grappler", ovr: 92, purse: 115000 },
+      { rank: 2,  name: "Tarkan 'Efsane' Bozkurt", style: "All-Round", ovr: 95, purse: 140000 },
+      { rank: 1,  name: "Batur 'Şampiyon' Alparslan", style: "Kemer Sahibi", ovr: 98, purse: 200000 }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: "gloves", name: "Pro Eldiven Seti", desc: "Yumruk hasarı +6", cost: 12000, apply: s => { s.stats.power += 6; } },
+      { id: "mat", name: "Kafes & Güreş Minderi", desc: "Güreş ve teknik +6", cost: 14000, apply: s => { s.stats.tech += 6; } },
+      { id: "car", name: "Garaj: Spor Coupe", desc: "Prestij ve kondisyon +5", cost: 45000, apply: s => { s.stats.staminaMax += 10; s.garage.push("Spor Coupe"); } },
+      { id: "villa", name: "VIP Kamp Villası", desc: "Kamp hazırlık bonusu +15%", cost: 75000, apply: s => { s.campBonus += 15; s.garage.push("VIP Villa"); } }
+    ];
+
+    function defaultState() {
+      return {
+        name: "Mert Karaca",
+        money: 50000,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        rankIndex: 0,
+        weight: 78.4,
+        targetWeight: 77.1,
+        campDay: 0,
+        campPrep: 0,
+        campBonus: 0,
+        injury: null,
+        stats: { power: 62, tech: 60, staminaMax: 100 },
+        garage: [],
+        fbUrl: "",
+        fbRoom: "kafes-arena-1"
+      };
+    }
+
+    let state = loadState();
+    let bout = null;
+    let animId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderHUD();
+    }
+
+    function resetSave() {
+      state = defaultState();
+      bout = null;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      ["career", "camp", "fight", "shop", "online"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "fight") ensureBoutReady();
+      renderAll();
+    }
+
+    function renderHUD() {
+      const currentRival = RIVALS[Math.min(state.rankIndex, RIVALS.length - 1)];
+      document.getElementById("hud-money").textContent = state.money.toLocaleString("tr-TR") + " ₺";
+      document.getElementById("hud-rank").textContent = state.rankIndex >= 15 ? "#1 ŞAMPİYON" : "#" + currentRival.rank;
+      document.getElementById("hud-record").textContent = `${state.wins}-${state.losses}-${state.draws}`;
+      document.getElementById("hud-weight").textContent = state.weight.toFixed(1) + " kg";
+      document.getElementById("hud-inj").textContent = state.injury ? `${state.injury.name} (${state.injury.days}g)` : "Yok";
+    }
+
+    function saveProfile() {
+      const n = document.getElementById("inp-name").value.trim();
+      const tw = parseFloat(document.getElementById("inp-target-wt").value);
+      if (n) state.name = n;
+      if (!isNaN(tw) && tw >= 55 && tw <= 120) state.targetWeight = tw;
+      saveState();
+      renderRoster();
+    }
+
+    function renderRoster() {
+      document.getElementById("inp-name").value = state.name;
+      document.getElementById("inp-target-wt").value = state.targetWeight.toFixed(1);
+
+      const box = document.getElementById("roster-list");
+      box.innerHTML = "";
+      [...RIVALS].reverse().forEach(r => {
+        const idx = RIVALS.findIndex(x => x.rank === r.rank);
+        const isNext = idx === state.rankIndex;
+        const beaten = idx < state.rankIndex;
+        const div = document.createElement("div");
+        div.className = "roster-item";
+        div.innerHTML = `
+          <div>
+            <strong>#${r.rank} ${r.name}</strong>
+            <div style="font-size:12px; color:var(--muted);">Stil: ${r.style} • OVR: ${r.ovr} • Ödül: ${r.purse.toLocaleString("tr-TR")} ₺</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${r.rank === 1 ? '<span class="tag champ">KEMER</span>' : ''}
+            ${beaten ? '<span class="tag">Geçildi</span>' : ''}
+            ${isNext ? `<button onclick="startFight(${idx})">Maça Çık</button>` : ''}
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function doCampDrill(type) {
+      if (state.campDay >= 3) {
+        alert("3 günlük kamp tamamlandı! Maça çıkabilir veya yeni kariyer/maç sonrası kamp yapabilirsin.");
+        return;
+      }
+      state.campDay += 1;
+      const bonus = state.campBonus;
+      if (type === "striking") {
+        state.stats.power += 2;
+        state.campPrep = Math.min(100, state.campPrep + 30 + bonus);
+      } else if (type === "grappling") {
+        state.stats.tech += 2;
+        state.campPrep = Math.min(100, state.campPrep + 32 + bonus);
+      } else if (type === "weightcut") {
+        state.weight = Math.max(state.targetWeight, +(state.weight - 1.3).toFixed(1));
+        state.campPrep = Math.min(100, state.campPrep + 28 + bonus);
+      }
+      if (Math.random() < 0.22) {
+        const injList = ["Sağ El Burkulması", "Sol Diz Zorlanması", "Kaş Açılması"];
+        state.injury = { name: injList[Math.floor(Math.random() * injList.length)], days: 2 };
+      }
+      saveState();
+      renderCamp();
+    }
+
+    function healInjury() {
+      if (!state.injury) return;
+      const cost = 8000;
+      if (state.money < cost) {
+        alert("Tedavi için yeterli bakiye yok (8.000 ₺ gerekli).");
+        return;
+      }
+      state.money -= cost;
+      state.injury = null;
+      saveState();
+      renderCamp();
+    }
+
+    function renderCamp() {
+      document.getElementById("camp-day").textContent = `${state.campDay} / 3`;
+      document.getElementById("camp-prep").textContent = `%${state.campPrep}`;
+      document.getElementById("bar-camp").style.width = `${state.campPrep}%`;
+      const diff = Math.abs(state.weight - state.targetWeight);
+      const weighEl = document.getElementById("weigh-status");
+      if (diff <= 0.2) {
+       
